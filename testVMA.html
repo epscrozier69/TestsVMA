@@ -2,10 +2,17 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="google-site-verification" content="LIyNxmUFKQvYvX6ypbDy7B_qtjHxUHt1jPCjZ80bn8o" />
-<title>EPS Joliot Curie - Test VMA</title>
-<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<title>TestVMA</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a237e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TestVMA">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="vendor/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f4ff;color:#1a1a2e;min-height:100vh}
@@ -211,6 +218,7 @@ label{display:block;font-size:.82rem;font-weight:600;color:#5c6bc0;margin-bottom
   <h1>EPS Joliot Curie — Test VMA</h1>
   <div style="margin-left:auto;font-size:.8rem;opacity:.7" id="header-status">Prêt</div>
   <div style="font-size:.75rem;color:#a5d6a7;margin-left:12px" id="syncStatus"></div>
+  <div style="font-size:.7rem;opacity:.7;margin-left:12px" id="appVersion"></div>
 </header>
 
 <nav class="main-tabs" id="mainNav">
@@ -2140,6 +2148,47 @@ document.addEventListener('DOMContentLoaded', () => {
   silentSyncFromSheets();
   loadAndApplyConfig(false); // Toujours synchroniser depuis Drive au démarrage
 });
+</script>
+
+<div id="updateBanner" style="display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;background:#1a237e;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.4);align-items:center;gap:12px;flex-wrap:wrap" class="no-print">
+  <span id="updateMsg" style="flex:1;min-width:200px"></span>
+  <button class="btn" style="background:#ff9800;color:#fff" onclick="applyUpdate()">Mettre à jour</button>
+  <button class="btn" style="background:rgba(255,255,255,.2);color:#fff" onclick="document.getElementById('updateBanner').style.display='none'">Plus tard</button>
+</div>
+<script>
+// ============================================================
+//  PWA : version (JJ/MM/AAAA-N), service worker, notification de mise à jour
+// ============================================================
+const APP_VERSION = '06/12/2026-1'; // doit être identique à version.json et sw.js
+document.getElementById('appVersion').textContent = 'v' + APP_VERSION;
+
+function showUpdateBanner(v) {
+  document.getElementById('updateMsg').textContent = '🔄 Nouvelle version disponible : ' + v + ' (actuelle : ' + APP_VERSION + ')';
+  document.getElementById('updateBanner').style.display = 'flex';
+}
+async function applyUpdate() {
+  try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}
+  location.reload();
+}
+async function checkAppVersion() {
+  if (!navigator.onLine) return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    const v = (await r.json()).version;
+    if (v && v !== APP_VERSION) showUpdateBanner(v);
+  } catch (e) { /* hors ligne : on ignore */ }
+}
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+      .then(reg => reg.update()).catch(() => {});
+    checkAppVersion();
+  });
+  window.addEventListener('online', checkAppVersion);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkAppVersion(); });
+} else {
+  window.addEventListener('load', checkAppVersion);
+}
 </script>
 </body>
 </html>
