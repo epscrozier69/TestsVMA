@@ -1,5 +1,5 @@
 // Service worker TestVMA — incrémenter VERSION à chaque modification (format JJ/MM/AAAA-N)
-const VERSION = '06/12/2026-1';
+const VERSION = '06/12/2026-2';
 const CACHE = 'testvma-' + VERSION;
 const MAIN = './testVMA.html';
 const SHELL = ['./', MAIN, './index.html', './manifest.webmanifest', './version.json',

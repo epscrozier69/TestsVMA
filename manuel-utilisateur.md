@@ -13,3 +13,6 @@
 
 ## Publier une mise à jour (développeur)
 Modifier le numéro de version aux 3 endroits : `APP_VERSION` dans testVMA.html, `VERSION` dans sw.js, `version.json`. Format `JJ/MM/AAAA-N` (N = 1, 2… si plusieurs mises à jour le même jour). Puis pousser sur GitHub.
+
+## Onglet Sauvegardes
+L'onglet **💾 Sauvegardes** regroupe : Sauvegarder sur Drive, Sauvegarder .json (export des données) et Restaurer .json.
